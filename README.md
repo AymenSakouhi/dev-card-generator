@@ -36,24 +36,26 @@ npm run build    # production build into dist/
 npm run preview  # preview the production build locally
 ```
 
-## Deploy to Vercel
+## Deploy
+
+### GitHub Pages (default)
+
+Pushing to `main` builds and deploys automatically via
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). One-time setup:
+in the repo's **Settings → Pages**, set **Source** to **GitHub Actions**. The
+workflow sets Vite's `base` to `/<repo>/` so assets resolve under the project
+subpath.
+
+### Vercel (alternative)
 
 The project is a standard Vite app, so Vercel detects it automatically.
 
-**Option A: import the GitHub repo (recommended)**
+1. In the Vercel dashboard, choose New Project and import this repo.
+2. Vercel detects the Vite preset. Build command `vite build`, output `dist`.
+3. Deploy. Vercel serves from root, so no `base` override is needed —
+   `BASE_PATH` stays unset and defaults to `/`.
 
-1. Push this repo to GitHub.
-2. In the Vercel dashboard, choose New Project and import the repo.
-3. Vercel detects the Vite preset. Build command `vite build`, output `dist`.
-4. Deploy.
-
-**Option B: Vercel CLI**
-
-```bash
-npm i -g vercel
-vercel          # first run links/creates the project
-vercel --prod   # promote to production
-```
+Or via CLI: `npm i -g vercel && vercel --prod`.
 
 ## Project structure
 
