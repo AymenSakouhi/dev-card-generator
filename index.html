@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dev Card Generator</title>
+  <meta name="description" content="Generate LinkedIn statement and code-snippet cards, then export them as PNG." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app">
+    <!-- Control panel -->
+    <aside class="controls">
+      <h1>Dev Card</h1>
+      <p class="sub">// linkedin post generator</p>
+
+      <div class="seg" id="type-seg">
+        <button data-type="statement" class="active">Statement</button>
+        <button data-type="code">Code</button>
+      </div>
+
+      <label for="eyebrow">Eyebrow / tag</label>
+      <input type="text" id="eyebrow" value="the frontend take" />
+
+      <div id="statement-fields">
+        <label for="headline">Headline</label>
+        <textarea id="headline">Coding interviews now **encourage** the thing they used to ban</textarea>
+        <p class="hint">Wrap a word in <b>**double asterisks**</b> to color it with the highlight picker.</p>
+      </div>
+
+      <div id="code-fields" class="hidden">
+        <label for="code">Code</label>
+        <textarea id="code" class="code" spellcheck="false">export const memoize = &lt;T&gt;(fn: (...a: any[]) =&gt; T) =&gt; {
+  const cache = new Map();
+  return (...args: any[]): T =&gt; {
+    const key = JSON.stringify(args);
+    if (!cache.has(key)) cache.set(key, fn(...args));
+    return cache.get(key);
+  };
+};</textarea>
+        <div class="row">
+          <div>
+            <label for="fname">Filename</label>
+            <input type="text" id="fname" value="memoize.ts" />
+          </div>
+          <div>
+            <label for="lang">Language</label>
+            <select id="lang">
+              <option value="auto">Auto-detect</option>
+              <option value="typescript">TypeScript</option>
+              <option value="javascript">JavaScript</option>
+              <option value="python">Python</option>
+              <option value="rust">Rust</option>
+              <option value="go">Go</option>
+              <option value="java">Java</option>
+              <option value="json">JSON</option>
+              <option value="bash">Bash</option>
+              <option value="sql">SQL</option>
+              <option value="css">CSS</option>
+              <option value="xml">HTML</option>
+            </select>
+          </div>
+        </div>
+        <div class="toggle">
+          <span>Line numbers</span>
+          <div class="switch on" id="linenums"><div class="knob"></div></div>
+        </div>
+      </div>
+
+      <label for="handle">Handle / byline</label>
+      <input type="text" id="handle" value="Aymen · Senior Frontend Engineer" />
+
+      <label>Theme</label>
+      <div class="themes" id="themes"></div>
+
+      <label for="hl-color">Highlight / accent color</label>
+      <div class="color-row">
+        <input type="color" id="hl-color" value="#22c55e" />
+        <span class="color-hex" id="hl-hex">#22C55E</span>
+      </div>
+
+      <label>Background image</label>
+      <div class="bg-upload-row">
+        <label for="bg-upload" class="upload-btn">Upload image</label>
+        <input type="file" id="bg-upload" accept="image/*" />
+        <span class="bg-name" id="bg-name">none</span>
+        <button class="bg-remove hidden" id="bg-remove">Remove</button>
+      </div>
+      <div id="bg-controls" class="hidden">
+        <label for="imgfit">Image fit</label>
+        <div class="seg" id="fit-seg">
+          <button data-fit="cover" class="active">Cover (fill)</button>
+          <button data-fit="contain">Fit (on color)</button>
+        </div>
+        <label for="opacity">Image opacity <span id="opacity-val">100%</span></label>
+        <input type="range" id="opacity" min="0" max="100" value="100" />
+        <label for="scrim">Text scrim <span id="scrim-val">65%</span></label>
+        <input type="range" id="scrim" min="0" max="100" value="65" />
+        <label for="textpanel">Text panel <span id="textpanel-val">0%</span></label>
+        <input type="range" id="textpanel" min="0" max="100" value="0" />
+        <label for="imgpos">Image position</label>
+        <select id="imgpos">
+          <option value="center">Center</option>
+          <option value="top">Top</option>
+          <option value="bottom">Bottom</option>
+        </select>
+      </div>
+
+      <label>Format</label>
+      <div class="ratios">
+        <button class="ratio-btn active" data-ratio="portrait">4 : 5</button>
+        <button class="ratio-btn" data-ratio="square">1 : 1</button>
+      </div>
+
+      <button class="download" id="download">Download PNG</button>
+    </aside>
+
+    <!-- Live preview -->
+    <main class="stage">
+      <div class="card" id="card">
+        <div class="bg-layer" id="c-bg-layer"></div>
+        <div class="scrim-layer" id="c-scrim"></div>
+        <div class="eyebrow"><span class="dot"></span><span id="c-eyebrow"></span></div>
+        <div class="body statement" id="c-body">
+          <div class="headline" id="c-headline"></div>
+          <div class="code-window hidden" id="c-window">
+            <div class="titlebar">
+              <span class="dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span>
+              <span class="fname" id="c-fname"></span>
+              <span class="lang" id="c-lang"></span>
+            </div>
+            <div class="code-area" id="c-codearea">
+              <div class="gutter" id="c-gutter"></div>
+              <pre><code id="c-code" class="hljs"></code></pre>
+            </div>
+          </div>
+        </div>
+        <div class="footer">
+          <span class="rule" id="c-rule"></span>
+          <span id="c-handle"></span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
